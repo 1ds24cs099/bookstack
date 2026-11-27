@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStack - Inventory Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Lora:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --parchment: #f9f5e7;
+            --aged-paper: #f0e8d0;
+            --ink-dark: #2c2416;
+            --ink-medium: #4a3f2e;
+            --ink-light: #7a6f5d;
+            --burgundy: #8b3a3a;
+            --burgundy-dark: #6d2828;
+            --gold: #d4af37;
+            --green: #3d5a3d;
+            --leather: #5c4033;
+            --border: #d4c4a8;
+            --shadow: rgba(44, 36, 22, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: var(--parchment);
+            color: var(--ink-dark);
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(44, 36, 22, 0.02) 2px,
+                    rgba(44, 36, 22, 0.02) 4px
+                );
+        }
+
+        .header {
+            background: var(--leather);
+            background-image: linear-gradient(135deg, var(--leather) 0%, #6d4c41 100%);
+            border-bottom: 3px solid var(--gold);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--gold) 0px,
+                var(--gold) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--parchment);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9rem;
+            color: var(--aged-paper);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--aged-paper);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 
+                0 2px 8px var(--shadow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--burgundy) 0px,
+                var(--burgundy) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            border-radius: 8px 8px 0 0;
+        }
+
+        .card-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--ink-dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ink-medium);
+            margin-bottom: 0.5rem;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--parchment);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            font-family: 'Lora', serif;
+            font-size: 1rem;
+            color: var(--ink-dark);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--burgundy);
+            box-shadow: 0 0 0 3px rgba(139, 58, 58, 0.1);
+        }
+
+        .btn {
+            background: var(--burgundy);
+            color: var(--parchment);
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: 4px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            background: var(--burgundy-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px var(--shadow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--green);
+        }
+
+        .btn-secondary:hover {
+            background: #2d472d;
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .stack-container {
+            min-height: 400px;
+            position: relative;
+            background: var(--parchment);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .stack-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--ink-light);
+            font-style: italic;
+        }
+
+        .stack-empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .book-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .book-item {
+            width: 90%;
+            background: linear-gradient(135deg, var(--aged-paper) 0%, var(--parchment) 100%);
+            border: 2px solid var(--border);
+            border-left: 8px solid var(--burgundy);
+            padding: 1rem 1.25rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px var(--shadow);
+            animation: stackIn 0.4s ease;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .book-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+
+        @keyframes stackIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .book-item.top {
+            border-left-color: var(--gold);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.3);
+        }
+
+        .book-item.top::after {
+            content: 'TOP';
+            position: absolute;
+            top: -10px;
+            right: 1rem;
+            background: var(--gold);
+            color: var(--ink-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 3px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .book-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--ink-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .book-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            flex-wrap: wrap;
+        }
+
+        .book-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--aged-paper);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--burgundy);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.85rem;
+            color: var(--ink-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .alert {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 2px solid #d4af37;
+            border-left: 8px solid #d4af37;
+            padding: 1rem 1.25rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-color: var(--burgundy);
+            border-left-color: var(--burgundy);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color: var(--ink-dark);
+        }
+
+        .alert-text {
+            font-size: 0.9rem;
+            color: var(--ink-medium);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sales-history {
+            margin-top: 2rem;
+        }
+
+        .history-item {
+            background: var(--parchment);
+            border-left: 4px solid var(--green);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 4px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .history-title {
+            font-weight: 600;
+            color: var(--ink-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .history-details {
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--burgundy);
+            color: var(--parchment);
+            border-radius: 3px;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-warning {
+            background: var(--gold);
+            color: var(--ink-dark);
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .inventory-list {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .inventory-item {
+            background: var(--parchment);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .inventory-item:hover {
+            border-color: var(--burgundy);
+            box-shadow: 0 4px 8px var(--shadow);
+        }
+
+        .inventory-info {
+            flex: 1;
+        }
+
+        .inventory-title {
+            font-weight: 600;
+            color: var(--ink-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .inventory-details {
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            color: var(--ink-light);
+        }
+
+        .inventory-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .scroll-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: var(--parchment);
+            border-radius: 4px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: var(--burgundy);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">📚 BookStack</div>
+        <div class="tagline">Stack-Based Inventory Management</div>
+    </header>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value" id="totalBooks">0</span>
+                <span class="stat-label">Books in Stock</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="totalTitles">0</span>
+                <span class="stat-label">Unique Titles</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="totalSales">0</span>
+                <span class="stat-label">Books Sold Today</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" id="totalRevenue">$0</span>
+                <span class="stat-label">Revenue Today</span>
+            </div>
+        </div>
+
+        <div id="alertsContainer"></div>
+
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📖</span>
+                    <span>All Inventory</span>
+                </div>
+
+                <div class="scroll-container">
+                    <div class="inventory-list" id="inventoryList">
+                        <div class="stack-empty">
+                            <div class="stack-empty-icon">📚</div>
+                            <p>No books in inventory yet. Add your first book to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-icon">➕</span>
+                        <span>Add New Arrival</span>
+                    </div>
+
+                    <form id="addBookForm">
+                        <div class="form-group">
+                            <label class="form-label">Book Title</label>
+                            <input type="text" class="form-input" id="bookTitle" required placeholder="The Great Gatsby">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Author</label>
+                                <input type="text" class="form-input" id="bookAuthor" required placeholder="F. Scott Fitzgerald">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Genre</label>
+                                <select class="form-select" id="bookGenre" required>
+                                    <option value="">Select Genre</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                    <option value="Mystery">Mystery</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Sci-Fi">Sci-Fi</option>
+                                    <option value="Fantasy">Fantasy</option>
+                                    <option value="Biography">Biography</option>
+                                    <option value="History">History</option>
+                                    <option value="Poetry">Poetry</option>
+                                    <option value="Self-Help">Self-Help</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Price ($)</label>
+                                <input type="number" class="form-input" id="bookPrice" required placeholder="19.99" step="0.01" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-input" id="bookQuantity" required placeholder="5" min="1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">ISBN (Optional)</label>
+                            <input type="text" class="form-input" id="bookISBN" placeholder="978-0-7432-7356-5">
+                        </div>
+
+                        <button type="submit" class="btn btn-block">📚 Add to Stack</button>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <div class="card-header">
+                        <span class="card-icon">💰</span>
+                        <span>Sales History</span>
+                    </div>
+
+                    <div class="scroll-container" style="max-height: 300px;">
+                        <div id="salesHistory">
+                            <div class="stack-empty">
+                                <p style="padding: 2rem;">No sales recorded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Book Stack Class implementing LIFO
+        class BookStack {
+            constructor(title, author, genre, price, isbn) {
+                this.title = title;
+                this.author = author;
+                this.genre = genre;
+                this.price = parseFloat(price);
+                this.isbn = isbn || 'N/A';
+                this.books = []; // Stack of individual books
+                this.lowStockThreshold = 3;
+            }
+
+            // Push books to stack (LIFO - Last In)
+            push(quantity) {
+                for (let i = 0; i < quantity; i++) {
+                    this.books.push({
+                        id: Date.now() + Math.random(),
+                        addedAt: new Date()
+                    });
+                }
+            }
+
+            // Pop book from stack (LIFO - First Out)
+            pop() {
+                if (this.books.length === 0) return null;
+                return this.books.pop();
+            }
+
+            // Peek at top of stack
+            peek() {
+                if (this.books.length === 0) return null;
+                return this.books[this.books.length - 1];
+            }
+
+            // Get current stock
+            getStock() {
+                return this.books.length;
+            }
+
+            // Check if low stock
+            isLowStock() {
+                return this.books.length > 0 && this.books.length <= this.lowStockThreshold;
+            }
+
+            // Check if out of stock
+            isOutOfStock() {
+                return this.books.length === 0;
+            }
+        }
+
+        // Inventory Manager
+        class InventoryManager {
+            constructor() {
+                this.inventory = new Map(); // Map of title -> BookStack
+                this.salesHistory = [];
+                this.dailySales = 0;
+                this.dailyRevenue = 0;
+            }
+
+            // Add books to inventory
+            addBook(title, author, genre, price, quantity, isbn) {
+                const key = title.toLowerCase();
+                
+                if (this.inventory.has(key)) {
+                    // Add to existing stack
+                    const stack = this.inventory.get(key);
+                    stack.push(quantity);
+                } else {
+                    // Create new stack
+                    const stack = new BookStack(title, author, genre, price, isbn);
+                    stack.push(quantity);
+                    this.inventory.set(key, stack);
+                }
+                
+                this.checkAlerts();
+                return true;
+            }
+
+            // Sell book (pop from stack)
+            sellBook(title) {
+                const key = title.toLowerCase();
+                
+                if (!this.inventory.has(key)) {
+                    return { success: false, message: 'Book not found in inventory' };
+                }
+                
+                const stack = this.inventory.get(key);
+                const book = stack.pop();
+                
+                if (!book) {
+                    return { success: false, message: 'Book is out of stock' };
+                }
+                
+                // Record sale
+                this.salesHistory.unshift({
+                    title: stack.title,
+                    author: stack.author,
+                    price: stack.price,
+                    soldAt: new Date()
+                });
+                
+                this.dailySales++;
+                this.dailyRevenue += stack.price;
+                
+                // Remove from inventory if stack is empty
+                if (stack.isOutOfStock()) {
+                    this.inventory.delete(key);
+                }
+                
+                this.checkAlerts();
+                
+                return { 
+                    success: true, 
+                    message: `Sold: ${stack.title}`,
+                    price: stack.price 
+                };
+            }
+
+            // Get all inventory
+            getAllInventory() {
+                return Array.from(this.inventory.values());
+            }
+
+            // Get total books
+            getTotalBooks() {
+                let total = 0;
+                for (const stack of this.inventory.values()) {
+                    total += stack.getStock();
+                }
+                return total;
+            }
+
+            // Check for alerts
+            checkAlerts() {
+                const alerts = [];
+                
+                for (const stack of this.inventory.values()) {
+                    if (stack.isLowStock()) {
+                        alerts.push({
+                            type: 'warning',
+                            title: 'Low Stock Alert',
+                            message: `"${stack.title}" only has ${stack.getStock()} copies left`
+                        });
+                    }
+                }
+                
+                return alerts;
+            }
+
+            // Get sales history
+            getSalesHistory(limit = 10) {
+                return this.salesHistory.slice(0, limit);
+            }
+        }
+
+        // Initialize
+        const inventory = new InventoryManager();
+
+        // DOM Elements
+        const addBookForm = document.getElementById('addBookForm');
+        const inventoryList = document.getElementById('inventoryList');
+        const salesHistory = document.getElementById('salesHistory');
+        const alertsContainer = document.getElementById('alertsContainer');
+        const totalBooks = document.getElementById('totalBooks');
+        const totalTitles = document.getElementById('totalTitles');
+        const totalSales = document.getElementById('totalSales');
+        const totalRevenue = document.getElementById('totalRevenue');
+
+        // Verify form is found
+        if (!addBookForm) {
+            console.error('Form not found!');
+        } else {
+            console.log('BookStack Inventory System initialized successfully');
+        }
+
+        // Add book form submit
+        addBookForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const genre = document.getElementById('bookGenre').value;
+            const price = document.getElementById('bookPrice').value;
+            const quantity = parseInt(document.getElementById('bookQuantity').value);
+            const isbn = document.getElementById('bookISBN').value.trim();
+            
+            // Validate inputs
+            if (!title || !author || !genre || !price || !quantity) {
+                showToast('Please fill in all required fields', true);
+                return;
+            }
+            
+            if (quantity < 1) {
+                showToast('Quantity must be at least 1', true);
+                return;
+            }
+            
+            if (parseFloat(price) < 0) {
+                showToast('Price must be a positive number', true);
+                return;
+            }
+            
+            // Add book to inventory
+            const success = inventory.addBook(title, author, genre, price, quantity, isbn);
+            
+            if (success) {
+                addBookForm.reset();
+                renderAll();
+                showToast(`✓ Added ${quantity} ${quantity === 1 ? 'copy' : 'copies'} of "${title}" to inventory`);
+            } else {
+                showToast('Failed to add book to inventory', true);
+            }
+        });
+
+        // Render inventory
+        function renderInventory() {
+            const books = inventory.getAllInventory();
+            
+            if (books.length === 0) {
+                inventoryList.innerHTML = `
+                    <div class="stack-empty">
+                        <div class="stack-empty-icon">📚</div>
+                        <p>No books in inventory yet. Add your first book to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            inventoryList.innerHTML = books.map((stack, index) => {
+                const stock = stack.getStock();
+                const isLow = stack.isLowStock();
+                
+                return `
+                    <div class="inventory-item">
+                        <div class="inventory-info">
+                            <div class="inventory-title">
+                                ${stack.title}
+                                ${isLow ? '<span class="badge badge-warning">Low Stock</span>' : ''}
+                            </div>
+                            <div class="inventory-details">
+                                by ${stack.author} • ${stack.genre} • $${stack.price.toFixed(2)} • 
+                                <strong>Stock: ${stock}</strong> ${stock === 1 ? 'copy' : 'copies'}
+                            </div>
+                        </div>
+                        <div class="inventory-actions">
+                            <button class="btn btn-secondary btn-small" onclick="sellBook('${stack.title.replace(/'/g, "\\'")}')">
+                                Sell (Top)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render sales history
+        function renderSalesHistory() {
+            const history = inventory.getSalesHistory();
+            
+            if (history.length === 0) {
+                salesHistory.innerHTML = `
+                    <div class="stack-empty">
+                        <p style="padding: 2rem;">No sales recorded yet.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            salesHistory.innerHTML = history.map(sale => {
+                const time = sale.soldAt.toLocaleTimeString();
+                return `
+                    <div class="history-item">
+                        <div class="history-title">${sale.title}</div>
+                        <div class="history-details">
+                            <span>by ${sale.author}</span>
+                            <span>•</span>
+                            <span>$${sale.price.toFixed(2)}</span>
+                            <span>•</span>
+                            <span>${time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render alerts
+        function renderAlerts() {
+            const alerts = inventory.checkAlerts();
+            
+            if (alerts.length === 0) {
+                alertsContainer.innerHTML = '';
+                return;
+            }
+            
+            alertsContainer.innerHTML = alerts.map(alert => `
+                <div class="alert ${alert.type === 'warning' ? '' : 'alert-danger'}">
+                    <div class="alert-icon">${alert.type === 'warning' ? '⚠️' : '❌'}</div>
+                    <div class="alert-content">
+                        <div class="alert-title">${alert.title}</div>
+                        <div class="alert-text">${alert.message}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStats() {
+            totalBooks.textContent = inventory.getTotalBooks();
+            totalTitles.textContent = inventory.getAllInventory().length;
+            totalSales.textContent = inventory.dailySales;
+            totalRevenue.textContent = `$${inventory.dailyRevenue.toFixed(2)}`;
+        }
+
+        // Sell book function
+        function sellBook(title) {
+            const result = inventory.sellBook(title);
+            
+            if (result.success) {
+                renderAll();
+                showToast(`✓ Sold "${title}" for $${result.price.toFixed(2)}`);
+            } else {
+                showToast(`✗ ${result.message}`, true);
+            }
+        }
+
+        // Render all
+        function renderAll() {
+            renderInventory();
+            renderSalesHistory();
+            renderAlerts();
+            updateStats();
+        }
+
+        // Toast notification
+        function showToast(message, isError = false) {
+            // Remove any existing toasts
+            const existingToasts = document.querySelectorAll('.toast-notification');
+            existingToasts.forEach(t => t.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 2rem;
+                right: 2rem;
+                background: ${isError ? 'var(--burgundy)' : 'var(--green)'};
+                color: var(--parchment);
+                padding: 1rem 1.5rem;
+                border-radius: 4px;
+                box-shadow: 0 4px 12px var(--shadow);
+                font-family: 'Courier Prime', monospace;
+                font-weight: 700;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Add sample data
+        function addSampleData() {
+            inventory.addBook('To Kill a Mockingbird', 'Harper Lee', 'Fiction', 14.99, 8, '978-0-06-112008-4');
+            inventory.addBook('1984', 'George Orwell', 'Fiction', 13.99, 2, '978-0-452-28423-4');
+            inventory.addBook('Pride and Prejudice', 'Jane Austen', 'Romance', 12.99, 5, '978-0-14-143951-8');
+            inventory.addBook('The Hobbit', 'J.R.R. Tolkien', 'Fantasy', 15.99, 10, '978-0-547-92822-7');
+            inventory.addBook('Sapiens', 'Yuval Noah Harari', 'Non-Fiction', 19.99, 1, '978-0-062-31609-6');
+            
+            renderAll();
+        }
+
+        // Initialize with sample data
+        addSampleData();
+    </script>
+</body>
+</html>
